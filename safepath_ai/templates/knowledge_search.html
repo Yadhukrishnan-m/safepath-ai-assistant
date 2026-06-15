@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Knowledge Base Search - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="section-container" style="max-width: 800px;">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">
+            Vector Search Diagnostic
+        </h1>
+        <p style="color: var(--text-secondary);">
+            Test your document embeddings, semantic retrieval, and distance metrics. Chunks are retrieved directly from the offline ChromaDB index.
+        </p>
+    </div>
+
+    <!-- Search Form -->
+    <div class="card" style="margin-bottom: 2rem; background: rgba(30, 41, 59, 0.4); padding: 1.5rem;">
+        <form hx-get="/knowledge/search" 
+              hx-target="#search-results" 
+              hx-trigger="submit, keyup changed delay:400ms from:#search-input" 
+              hx-indicator=".search-indicator">
+            <div style="position: relative; display: flex; gap: 0.75rem;">
+                <input type="text" 
+                       id="search-input" 
+                       name="q" 
+                       value="{{ query or '' }}" 
+                       class="form-control" 
+                       placeholder="Type a safety question or keyword to test vector lookup (e.g. cyberbullying safety plan)..." 
+                       style="margin-bottom: 0;"
+                       required
+                       autocomplete="off">
+                <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
+                    🔍 Retrieve
+                </button>
+            </div>
+            
+            <div class="search-indicator htmx-indicator" style="margin-top: 0.75rem; font-size: 0.8rem; color: #60A5FA; display: none;">
+                ⏳ Querying vector space...
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Area -->
+    <div id="search-results">
+        {% include "partials/search_results.html" %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}AI Debug Console — SafePath AI Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+    .debug-page { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+    .debug-section {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+    .debug-section-header {
+        background: #0f172a;
+        padding: 0.75rem 1.25rem;
+        font-weight: 700;
+        font-size: 0.875rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #94a3b8;
+        border-bottom: 1px solid #334155;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .debug-body { padding: 1.25rem; }
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .badge-green { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+    .badge-red   { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-yellow{ background: rgba(250,204,21,0.15); color: #facc15; border: 1px solid rgba(250,204,21,0.3); }
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .stat-card {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+    }
+    .stat-card .stat-value { font-size: 1.8rem; font-weight: 800; color: #38bdf8; }
+    .stat-card .stat-label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.25rem; }
+    pre.code-block {
+        background: #0a0f1c;
+        border: 1px solid #1e3a5f;
+        border-radius: 8px;
+        padding: 1rem;
+        overflow-x: auto;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: #a5f3fc;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .chunk-card {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 0.875rem;
+        margin-bottom: 0.75rem;
+    }
+    .chunk-meta { font-size: 0.75rem; color: #64748b; margin-bottom: 0.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .chunk-content { font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; }
+    .empty-state { text-align: center; color: #475569; padding: 2rem; font-style: italic; }
+    .meta-pill {
+        background: #1e3a5f;
+        color: #7dd3fc;
+        padding: 0.15rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+    }
+    h1.page-title { font-size: 1.75rem; font-weight: 800; color: #f1f5f9; margin-bottom: 0.5rem; }
+    .page-subtitle { color: #64748b; margin-bottom: 2rem; font-size: 0.9rem; }
+    .refresh-btn {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        background: #1e3a8a; color: #93c5fd;
+        border: 1px solid #3b82f6; border-radius: 8px;
+        padding: 0.5rem 1rem; font-size: 0.85rem; cursor: pointer;
+        text-decoration: none; transition: all 0.2s;
+    }
+    .refresh-btn:hover { background: #1d4ed8; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="debug-page">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:2rem;">
+        <div>
+            <h1 class="page-title">🔍 AI Debug Console</h1>
+            <p class="page-subtitle">Development tool — shows the internals of the last AI response generation</p>
+        </div>
+        <a href="/admin/ai-debug" class="refresh-btn">🔄 Refresh</a>
+    </div>
+
+    <!-- Model Status -->
+    <div class="debug-section">
+        <div class="debug-section-header">🤖 Model Status</div>
+        <div class="debug-body">
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size:1rem; word-break:break-all;">{{ llm_status.model_name }}</div>
+                    <div class="stat-label">Model Name</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">
+                        {% if llm_status.is_available %}
+                            <span class="status-badge badge-green">✅ Loaded</span>
+                        {% else %}
+                            <span class="status-badge badge-yellow">⚠️ Fallback</span>
+                        {% endif %}
+                    </div>
+                    <div class="stat-label">LLM Status</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ debug_info.generation_time | default(0) }}s</div>
+                    <div class="stat-label">Last Gen Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ debug_info.token_count | default(0) }}</div>
+                    <div class="stat-label">Response Tokens (approx)</div>
+                </div>
+            </div>
+            {% if llm_status.error %}
+            <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:1rem; font-size:0.85rem; color:#fca5a5;">
+                <strong>⚠️ Model Load Error:</strong> {{ llm_status.error }}
+                <br><br>
+                <span style="color:#94a3b8;">The system is using the intelligent template fallback engine. 
+                To enable LLM responses, ensure the model is downloaded and sufficient RAM is available.</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- RAG Chunks Retrieved -->
+    <div class="debug-section">
+        <div class="debug-section-header">
+            🗃️ RAG Chunks Retrieved
+            {% if debug_info.rag_chunks %}
+                <span class="status-badge badge-green">{{ debug_info.rag_chunks | length }} chunks</span>
+            {% else %}
+                <span class="status-badge badge-yellow">0 chunks</span>
+            {% endif %}
+        </div>
+        <div class="debug-body">
+            {% if debug_info.rag_chunks %}
+                {% for chunk in debug_info.rag_chunks %}
+                <div class="chunk-card">
+                    <div class="chunk-meta">
+                        <span class="meta-pill">{{ chunk.metadata.get('type', 'unknown') }}</span>
+                        <span class="meta-pill">{{ chunk.metadata.get('title', 'N/A') }}</span>
+                        <span>📏 Distance: {{ "%.4f" | format(chunk.distance | float) }}</span>
+                        <span>📄 Chunk {{ chunk.metadata.get('chunk_index', '?') }}</span>
+                    </div>
+                    <div class="chunk-content">{{ chunk.content[:500] }}{% if chunk.content | length > 500 %}…{% endif %}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    No chunks were retrieved — send a message in the chat first,
+                    or upload documents to the knowledge base via Admin.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Prompt Sent to Model -->
+    <div class="debug-section">
+        <div class="debug-section-header">📝 Prompt Sent to Model</div>
+        <div class="debug-body">
+            {% if debug_info.prompt %}
+                <pre class="code-block">{{ debug_info.prompt }}</pre>
+            {% else %}
+                <div class="empty-state">No prompt yet — send a chat message first.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Response Generated -->
+    <div class="debug-section">
+        <div class="debug-section-header">💬 Response Generated</div>
+        <div class="debug-body">
+            {% if debug_info.response %}
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:1rem; font-size:0.875rem; color:#cbd5e1; line-height:1.7; white-space:pre-wrap; word-break:break-word;">{{ debug_info.response }}</div>
+            {% else %}
+                <div class="empty-state">No response yet — send a chat message first.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Used Engine -->
+    <div class="debug-section">
+        <div class="debug-section-header">⚙️ Engine Used</div>
+        <div class="debug-body">
+            {% if debug_info.model %}
+                {% if debug_info.model == 'template_engine' %}
+                    <span class="status-badge badge-yellow">📋 Template Engine (RAG-augmented)</span>
+                    <p style="margin-top:1rem; color:#94a3b8; font-size:0.875rem;">
+                        The LLM was not available. The intelligent template engine used RAG retrieved content to build a contextual response.
+                    </p>
+                {% elif debug_info.model == 'EMERGENCY_BYPASS' %}
+                    <span class="status-badge badge-red">🚨 Emergency Bypass</span>
+                    <p style="margin-top:1rem; color:#94a3b8; font-size:0.875rem;">
+                        Emergency keywords were detected. The LLM was bypassed and an immediate safety response was returned.
+                    </p>
+                {% else %}
+                    <span class="status-badge badge-green">🤖 {{ debug_info.model }}</span>
+                    <p style="margin-top:1rem; color:#94a3b8; font-size:0.875rem;">
+                        Response was generated by the local LLM with RAG context injection.
+                    </p>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">No data yet.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="text-align:center; margin-top:2rem;">
+        <a href="/admin" style="color:#64748b; font-size:0.875rem;">← Back to Admin Panel</a>
+    </div>
+</div>
+{% endblock %}

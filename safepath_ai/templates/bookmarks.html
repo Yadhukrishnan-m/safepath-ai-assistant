@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Bookmarked Resources - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="content-container" style="max-width: 900px; margin: 2rem auto; padding: 0 1rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <span style="font-size: 3rem;">⭐</span>
+        <h1 style="font-size: 2.2rem; margin-top: 1rem; margin-bottom: 0.5rem; color: #FFF;">
+            Saved Safety Resources
+        </h1>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+            Review and manage your bookmarked support organizations, crisis helplines, and safety agencies.
+        </p>
+    </div>
+
+    <!-- Bookmarks Container -->
+    <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+        {% for bookmark in bookmarks %}
+            <div class="bookmark-card" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; transition: all 0.3s ease;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+                        <h3 style="margin: 0; font-size: 1.25rem; color: #FFF;">{{ bookmark.resource.title }}</h3>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <span class="badge">{{ bookmark.resource.category }}</span>
+                            <button class="btn btn-danger btn-sm"
+                                    hx-delete="/resources/bookmark/{{ bookmark.resource.id }}"
+                                    hx-target="closest .bookmark-card"
+                                    hx-swap="outerHTML"
+                                    style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">
+                                🗑️ Remove
+                            </button>
+                        </div>
+                    </div>
+                    <p style="color: var(--text-secondary); margin: 0.75rem 0 0 0; font-size: 0.95rem; line-height: 1.5;">
+                        {{ bookmark.resource.description }}
+                    </p>
+                </div>
+                
+                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.75rem;">
+                    {% if bookmark.resource.contact_info and bookmark.resource.contact_info != "N/A" %}
+                        <span style="color: var(--text-muted); font-size: 0.9rem;">
+                            📞 <strong>Contact:</strong> {{ bookmark.resource.contact_info }}
+                        </span>
+                    {% endif %}
+                    {% if bookmark.resource.website and bookmark.resource.website != "N/A" %}
+                        <a href="{{ bookmark.resource.website }}" target="_blank" style="color: #A855F7; font-size: 0.9rem; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
+                            🌐 Website ↗
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 4rem 1rem; color: var(--text-secondary); background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border-color);">
+                <p style="margin: 0 0 1rem 0;">No bookmarked resources saved yet.</p>
+                <a href="/resources/search" class="btn btn-primary">🔍 Search and Bookmark Resources</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Local Guidance Chatbot - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <!-- Sidebar History -->
+    <div class="chat-sidebar">
+        <div class="sidebar-header">
+            <form action="/chat/session/new" method="POST">
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="btn-new-chat">
+                    ➕ New Chat Session
+                </button>
+            </form>
+        </div>
+        
+        <!-- Sidebar list container (swapped dynamically on session rename) -->
+        <div class="sidebar-list" id="sidebar-list-container"
+             hx-get="/chat/sidebar?active_session_id={{ active_session.id if active_session else '' }}"
+             hx-trigger="updateSidebar from:body"
+             hx-swap="innerHTML">
+            {% include "partials/sidebar_list.html" %}
+        </div>
+    </div>
+
+    <!-- Main Chat Window -->
+    <div class="chat-main">
+        {% if active_session %}
+            <!-- Chat Session Active -->
+            <div style="padding: 1.25rem 2rem; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background-color: rgba(15, 19, 28, 0.5);">
+                <div>
+                    <h3 style="font-family: var(--font-heading); color: #FFF; font-size: 1.15rem;">
+                        💬 {{ active_session.title }}
+                    </h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">
+                        Started: {{ active_session.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </span>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="/chat/export/{{ active_session.id }}" class="btn btn-secondary btn-sm"
+                       style="padding: 0.4rem 0.8rem; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem;"
+                       id="btn-export-session">
+                        📥 Export Chat
+                    </a>
+                    <button class="btn btn-danger btn-sm"
+                            hx-delete="/chat/session/{{ active_session.id }}"
+                            style="padding: 0.4rem 0.8rem; font-size: 0.85rem;"
+                            id="btn-delete-session">
+                        🗑️ Delete Chat
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Scroll Area -->
+            <div class="chat-messages-area" id="chat-messages">
+                <!-- System Greeting -->
+                <div class="message-bubble assistant">
+                    <div class="message-info">SafePath Assistant</div>
+                    <div class="message-content">
+                        Hello. I am here to help connect you with local support resources, safety guidance, and informative articles. 
+                        
+                        All calculations and database lookups run 100% locally on your machine. Your privacy is fully preserved.
+                        
+                        *If you are in immediate danger, please call emergency services (e.g. 911) or check our [Resources](/resources) list.*
+                    </div>
+                </div>
+
+                {% for msg in messages %}
+                    <div class="message-bubble {{ msg.role }}">
+                        <div class="message-info">
+                            {% if msg.role == 'user' %}You{% else %}SafePath Assistant{% endif %}
+                        </div>
+                        <div class="message-content">{{ msg.message }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <form class="chat-form" id="chat-message-form"
+                      hx-post="/chat/message"
+                      hx-target="#chat-messages"
+                      hx-swap="beforeend"
+                      hx-on::after-request="if(event.detail.successful) { this.querySelector('.chat-input').value = ''; scrollToBottom(); }">
+                    <input type="hidden" name="session_id" value="{{ active_session.id }}">
+                    <input type="text" name="message" class="chat-input" required autocomplete="off"
+                           placeholder="Describe your situation or search for guidance... (e.g., 'stalking help' or 'cyberbullying resources')">
+                    <button type="submit" class="btn btn-primary" id="btn-send-message">
+                        Send 🚀
+                    </button>
+                </form>
+            </div>
+
+        {% else %}
+            <!-- Welcome screen when no chat active -->
+            <div class="chat-welcome">
+                <span class="welcome-icon">🛡️</span>
+                <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 0.75rem; color: #FFF;">
+                    SafePath local Chat Space
+                </h2>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">
+                    Your conversations are completely confidential, run offline on your computer, and are saved only to your local SQLite database.
+                </p>
+                <form action="/chat/session/new" method="POST">
+                    <button type="submit" class="btn btn-primary" id="btn-welcome-start">
+                        💬 Start Secure Chat Session
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+/* AI Loading styles */
+.ai-loading-container {
+    padding: 0.25rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 280px;
+    max-width: 450px;
+}
+.ai-loading-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.pulse-text {
+    font-size: 0.9rem;
+    color: #e2e8f0;
+    font-weight: 500;
+    animation: loadingPulse 1.8s infinite ease-in-out;
+}
+.progress-bar-container {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.2s ease-out;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
+}
+.progress-info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+@keyframes loadingPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+</style>
+
+<script>
+function scrollToBottom() {
+    const messagesArea = document.getElementById('chat-messages');
+    if (messagesArea) {
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+}
+
+// Scroll to bottom on initial load
+window.addEventListener('DOMContentLoaded', () => {
+    scrollToBottom();
+});
+
+let progressInterval = null;
+
+// Listen to HTMX request start
+document.body.addEventListener('htmx:configRequest', (event) => {
+    // Check if it's the chat form message POST
+    if (event.detail.elt && event.detail.elt.id === 'chat-message-form') {
+        const inputField = event.detail.elt.querySelector('.chat-input');
+        const userMsgText = inputField.value.trim();
+        if (!userMsgText) return;
+        
+        // Disable input and button to prevent spamming
+        inputField.disabled = true;
+        const sendBtn = event.detail.elt.querySelector('#btn-send-message');
+        if (sendBtn) {
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = 'Thinking... ⏳';
+        }
+        
+        const messagesArea = document.getElementById('chat-messages');
+        if (messagesArea) {
+            // Append temporary User bubble
+            const userBubble = document.createElement('div');
+            userBubble.className = 'message-bubble user temp-bubble';
+            userBubble.innerHTML = `
+                <div class="message-info">You</div>
+                <div class="message-content">${escapeHtml(userMsgText)}</div>
+            `;
+            messagesArea.appendChild(userBubble);
+            
+            // Determine wait time based on mode (LLM vs Template Engine)
+            const isLlmMode = {{ 'true' if use_llm else 'false' }};
+            const estimatedSeconds = isLlmMode ? 35 : 2;
+            
+            // Append temporary Assistant Loading bubble
+            const loadingBubble = document.createElement('div');
+            loadingBubble.className = 'message-bubble assistant temp-bubble temp-loading-bubble';
+            loadingBubble.id = 'temp-loading-bubble';
+            
+            loadingBubble.innerHTML = `
+                <div class="message-info">SafePath Assistant (Thinking...)</div>
+                <div class="message-content">
+                    <div class="ai-loading-container">
+                        <div class="ai-loading-header">
+                            <span class="pulse-text">SafePath AI is analyzing safety guidance...</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="loading-progress-bar" style="width: 0%;"></div>
+                        </div>
+                        <div class="progress-info-row">
+                            <span id="loading-progress-text">Loading: 0%</span>
+                            <span id="loading-time-text">Estimated: ~${estimatedSeconds}s remaining</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            messagesArea.appendChild(loadingBubble);
+            scrollToBottom();
+            
+            // Start the loading percentage and estimation timer
+            let startTimestamp = Date.now();
+            const durationMs = estimatedSeconds * 1000;
+            
+            clearInterval(progressInterval);
+            progressInterval = setInterval(() => {
+                const elapsedMs = Date.now() - startTimestamp;
+                let pct = Math.min(99, Math.round((elapsedMs / durationMs) * 100));
+                
+                const progressBar = document.getElementById('loading-progress-bar');
+                const progressText = document.getElementById('loading-progress-text');
+                const timeText = document.getElementById('loading-time-text');
+                
+                if (progressBar) progressBar.style.width = pct + '%';
+                if (progressText) progressText.innerText = `Loading: ${pct}%`;
+                
+                if (timeText) {
+                    let remainingSecs = Math.max(1, Math.round((durationMs - elapsedMs) / 1000));
+                    timeText.innerText = isLlmMode 
+                        ? `Estimated: ~${remainingSecs}s remaining`
+                        : `Finalizing response...`;
+                }
+            }, 150);
+        }
+    }
+});
+
+// Clean up temporary bubbles when request completes
+document.body.addEventListener('htmx:afterRequest', (event) => {
+    if (event.detail.elt && event.detail.elt.id === 'chat-message-form') {
+        clearInterval(progressInterval);
+        
+        // Remove all temporary bubbles
+        const tempBubbles = document.querySelectorAll('.temp-bubble');
+        tempBubbles.forEach(el => el.remove());
+        
+        // Re-enable form fields
+        const inputField = event.detail.elt.querySelector('.chat-input');
+        if (inputField) {
+            inputField.disabled = false;
+            inputField.value = '';
+            inputField.focus();
+        }
+        
+        const sendBtn = event.detail.elt.querySelector('#btn-send-message');
+        if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = 'Send 🚀';
+        }
+        
+        scrollToBottom();
+    }
+});
+
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+</script>
+{% endblock %}

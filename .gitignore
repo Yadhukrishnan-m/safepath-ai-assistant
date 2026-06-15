@@ -1,0 +1,37 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Testing caches
+.pytest_cache/
+.coverage
+
+# Local Databases (Crucial: Keep local databases and vector indexes offline)
+*.db
+*.sqlite3
+safepath_ai/safepath_ai.db
+chroma_db/
+safepath_ai/chroma_db/
+
+# Uploads (Scrub uploaded documents)
+uploads/
+safepath_ai/uploads/*
+!safepath_ai/uploads/.gitkeep
+
+# Logs
+logs/
+safepath_ai/logs/
+*.log
+
+# IDEs and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

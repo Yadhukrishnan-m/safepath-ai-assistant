@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SafePath AI - Local Safety Hub{% endblock %}</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="SafePath AI is a completely offline, local AI-powered chatbot and resource directory to find guidance regarding domestic violence, cyberbullying, stalking, and safety.">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <!-- HTMX for AJAX and dynamic swaps -->
+    <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo-link" id="logo-nav">
+                <span class="logo-icon">🛡️</span>
+                <span class="logo-text">SafePath<span>AI</span></span>
+            </a>
+            <nav>
+                <ul style="flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: flex-end;">
+                    <li><a href="/chat" id="nav-chat" class="{% if request.url.path == '/chat' %}active{% endif %}">Chat Bot</a></li>
+                    <li><a href="/chat/search" id="nav-chat-search" class="{% if request.url.path == '/chat/search' %}active{% endif %}">Search Chats</a></li>
+                    <li><a href="/chat/history" id="nav-history" class="{% if request.url.path == '/chat/history' %}active{% endif %}">History</a></li>
+                    <li><a href="/safety-check" id="nav-safety-check" class="{% if request.url.path == '/safety-check' %}active{% endif %}">Safety Check</a></li>
+                    <li><a href="/emergency" id="nav-emergency" class="{% if request.url.path == '/emergency' %}active{% endif %}" style="color: #F87171; font-weight: bold;">🚨 Emergency</a></li>
+                    <li><a href="/resources/search" id="nav-resources-search" class="{% if request.url.path == '/resources/search' %}active{% endif %}">Search Resources</a></li>
+                    <li><a href="/bookmarks" id="nav-bookmarks" class="{% if request.url.path == '/bookmarks' %}active{% endif %}">⭐ Saved</a></li>
+                    <li><a href="/resources" id="nav-resources" class="{% if request.url.path == '/resources' %}active{% endif %}">All Resources</a></li>
+                    <li><a href="/articles" id="nav-articles" class="{% if request.url.path.startswith('/articles') %}active{% endif %}">Articles</a></li>
+                    <li><a href="/admin" id="nav-admin" class="{% if request.url.path.startswith('/admin') %}active{% endif %}">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 SafePath AI. Built completely locally. Your safety and privacy are priority.</p>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

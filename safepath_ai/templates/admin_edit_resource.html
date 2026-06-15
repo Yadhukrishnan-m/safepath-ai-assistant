@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Resource - SafePath AI Admin{% endblock %}
+
+{% block content %}
+<div class="content-container" style="max-width: 600px; margin: 2rem auto; padding: 0 1rem;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="/admin" style="color: #A855F7; text-decoration: none; font-weight: 600;">← Back to Dashboard</a>
+    </div>
+
+    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);">
+        <h2 style="margin-top: 0; margin-bottom: 1.5rem; color: #FFF; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            Edit Resource Details
+        </h2>
+        
+        <form action="/admin/resource/{{ resource.id }}/edit" method="POST">
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="res-title" style="color: #FFF; font-weight: 600; display: block; margin-bottom: 0.5rem;">Resource Title *</label>
+                <input type="text" id="res-title" name="title" class="form-control" value="{{ resource.title }}" required style="width: 100%;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="res-category" style="color: #FFF; font-weight: 600; display: block; margin-bottom: 0.5rem;">Category *</label>
+                <select id="res-category" name="category" class="form-control" required style="width: 100%; cursor: pointer;">
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if resource.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="res-desc" style="color: #FFF; font-weight: 600; display: block; margin-bottom: 0.5rem;">Description *</label>
+                <textarea id="res-desc" name="description" class="form-control" rows="4" required style="width: 100%; font-family: inherit;">{{ resource.description }}</textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="res-contact" style="color: #FFF; font-weight: 600; display: block; margin-bottom: 0.5rem;">Contact Info (Optional)</label>
+                <input type="text" id="res-contact" name="contact_info" class="form-control" value="{{ resource.contact_info or '' }}" style="width: 100%;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label for="res-website" style="color: #FFF; font-weight: 600; display: block; margin-bottom: 0.5rem;">Website URL (Optional)</label>
+                <input type="url" id="res-website" name="website" class="form-control" value="{{ resource.website or '' }}" style="width: 100%;">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">
+                💾 Save Resource Changes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}SafePath Control Center - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="section-container">
+    <div style="margin-bottom: 2.5rem;">
+        <h1 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">
+            Control Center & Knowledge Manager
+        </h1>
+        <p style="color: var(--text-secondary);">
+            Add crisis helplines, support groups, and publish articles to the offline SQLite database.
+        </p>
+    </div>
+
+    <div class="admin-tabs">
+        <button class="tab-btn active" id="tab-resources-btn" onclick="switchTab('resources')">📞 Safety Resources</button>
+        <button class="tab-btn" id="tab-articles-btn" onclick="switchTab('articles')">📚 Articles & Guides</button>
+        <button class="tab-btn" id="tab-knowledge-btn" onclick="switchTab('knowledge')">📂 Knowledge Base</button>
+        <a href="/admin/ai-debug" class="tab-btn" style="text-decoration:none; background: rgba(56,189,248,0.1); border-color: #38bdf8; color: #38bdf8;">🔍 AI Debug</a>
+    </div>
+
+
+    <!-- RESOURCES SECTION -->
+    <div id="resources-section" class="admin-grid">
+        <!-- Form -->
+        <div class="admin-panel">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                Add New Safety Resource
+            </h3>
+            <form action="/admin/resource" method="POST" id="resource-form"
+                  hx-post="/admin/resource"
+                  hx-target="#resources-table-body"
+                  hx-swap="innerHTML"
+                  hx-on::after-request="if(event.detail.successful) this.reset();">
+                
+                <div class="form-group">
+                    <label for="res-title">Resource / Agency Name *</label>
+                    <input type="text" id="res-title" name="title" class="form-control" required placeholder="e.g. National Domestic Abuse Hotline">
+                </div>
+
+                <div class="form-group">
+                    <label for="res-category">Category *</label>
+                    <input type="text" id="res-category" name="category" class="form-control" list="resource-categories" required placeholder="e.g. Domestic violence, Cyber bullying">
+                    <datalist id="resource-categories">
+                        <option value="Domestic violence">
+                        <option value="Emotional abuse">
+                        <option value="Harassment">
+                        <option value="Cyber bullying">
+                        <option value="Stalking">
+                        <option value="Toxic relationships">
+                        <option value="Personal safety">
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label for="res-desc">Description *</label>
+                    <textarea id="res-desc" name="description" class="form-control" required placeholder="Describe what support they provide, operating hours, language support..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="res-contact">Helpline Number / Contact Info</label>
+                    <input type="text" id="res-contact" name="contact_info" class="form-control" placeholder="e.g. 1-800-799-7233">
+                </div>
+
+                <div class="form-group">
+                    <label for="res-web">Website URL</label>
+                    <input type="url" id="res-web" name="website" class="form-control" placeholder="https://example.com">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    💾 Save Resource
+                </button>
+            </form>
+        </div>
+
+        <!-- List -->
+        <div class="admin-panel" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">Registered Resources</h3>
+            <div class="admin-list-container">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Contact</th>
+                                <th style="width: 80px; text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resources-table-body">
+                            {% include "partials/resource_list.html" %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ARTICLES SECTION -->
+    <div id="articles-section" class="admin-grid" style="display: none;">
+        <!-- Form -->
+        <div class="admin-panel">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                Publish Safety Article
+            </h3>
+            <form action="/admin/article" method="POST" id="article-form"
+                  hx-post="/admin/article"
+                  hx-target="#articles-table-body"
+                  hx-swap="innerHTML"
+                  hx-on::after-request="if(event.detail.successful) this.reset();">
+                
+                <div class="form-group">
+                    <label for="art-title">Article Title *</label>
+                    <input type="text" id="art-title" name="title" class="form-control" required placeholder="e.g. Recognizing Toxic Control Cycles">
+                </div>
+
+                <div class="form-group">
+                    <label for="art-category">Category *</label>
+                    <input type="text" id="art-category" name="category" class="form-control" list="article-categories" required placeholder="e.g. Toxic relationships, Cyber bullying">
+                    <datalist id="article-categories">
+                        <option value="Domestic violence">
+                        <option value="Emotional abuse">
+                        <option value="Harassment">
+                        <option value="Cyber bullying">
+                        <option value="Stalking">
+                        <option value="Toxic relationships">
+                        <option value="Safety plans">
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label for="art-content">Full Content *</label>
+                    <textarea id="art-content" name="content" class="form-control" required style="min-height: 250px;" placeholder="Write informative, empathetic guides or step-by-step safety actions..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    ✍️ Publish Article
+                </button>
+            </form>
+        </div>
+
+        <!-- List -->
+        <div class="admin-panel" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">Published Articles</h3>
+            <div class="admin-list-container">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th style="width: 80px; text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="articles-table-body">
+                            {% include "partials/article_list.html" %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KNOWLEDGE BASE SECTION -->
+    <div id="knowledge-section" class="admin-grid" style="display: none;">
+        <!-- Form -->
+        <div class="admin-panel">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                Upload Knowledge Document
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem;">
+                Upload a plain text (.txt) or PDF (.pdf) file. It will be parsed, split into chunks, and vectorized using sentence embeddings.
+            </p>
+            <form action="/admin/knowledge" method="POST" enctype="multipart/form-data" id="knowledge-form"
+                  hx-post="/admin/knowledge"
+                  hx-target="#knowledge-table-body"
+                  hx-swap="innerHTML"
+                  hx-on::after-request="if(event.detail.successful) this.reset();">
+                
+                <div class="form-group">
+                    <label for="kdoc-title">Document Title *</label>
+                    <input type="text" id="kdoc-title" name="title" class="form-control" required placeholder="e.g. Cyberbullying Safety Plan">
+                </div>
+
+                <div class="form-group">
+                    <label for="kdoc-file">Select File (.txt, .pdf) *</label>
+                    <input type="file" id="kdoc-file" name="file" class="form-control" accept=".txt,.pdf" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    📤 Upload & Vectorize
+                </button>
+            </form>
+        </div>
+
+        <!-- List -->
+        <div class="admin-panel" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">Vectorized Knowledge Documents</h3>
+            <div class="admin-list-container">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Filename</th>
+                                <th style="text-align: center;">Format</th>
+                                <th style="text-align: center;">Chunks</th>
+                                <th>Uploaded At</th>
+                                <th style="width: 80px; text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="knowledge-table-body">
+                            {% include "partials/knowledge_list.html" %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function switchTab(tab) {
+    // Buttons
+    const resBtn = document.getElementById('tab-resources-btn');
+    const artBtn = document.getElementById('tab-articles-btn');
+    const knoBtn = document.getElementById('tab-knowledge-btn');
+    
+    // Sections
+    const resSec = document.getElementById('resources-section');
+    const artSec = document.getElementById('articles-section');
+    const knoSec = document.getElementById('knowledge-section');
+
+    resBtn.classList.remove('active');
+    artBtn.classList.remove('active');
+    knoBtn.classList.remove('active');
+
+    resSec.style.display = 'none';
+    artSec.style.display = 'none';
+    knoSec.style.display = 'none';
+
+    if (tab === 'resources') {
+        resBtn.classList.add('active');
+        resSec.style.display = 'grid';
+    } else if (tab === 'articles') {
+        artBtn.classList.add('active');
+        artSec.style.display = 'grid';
+    } else if (tab === 'knowledge') {
+        knoBtn.classList.add('active');
+        knoSec.style.display = 'grid';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,165 @@
+========================================================================
+                 SAFEPATH AI - PROJECT PRESENTATION & STUDY GUIDE
+========================================================================
+
+This document is your complete guide for presenting SafePath AI to your 
+examiners. It explains the technology stack, how the system works under 
+the hood, and contains a cheat sheet of common questions they might ask.
+
+------------------------------------------------------------------------
+SECTION 1: THE CORE VALUE PROPOSITION (The "Why")
+------------------------------------------------------------------------
+SafePath AI is an offline, privacy-first personal safety chatbot.
+Unlike other chatbots (like ChatGPT or Claude) that send your private 
+conversations to remote servers in the cloud, SafePath AI runs 100% 
+locally on your computer. 
+
+Key selling points:
+1. Zero Cloud Dependence: Works in remote areas without internet.
+2. Absolute Privacy: Conversations never leave the user's computer.
+3. Zero Cost: No subscription fees or API usage costs.
+
+------------------------------------------------------------------------
+SECTION 2: THE TECHNOLOGY STACK (What was used?)
+------------------------------------------------------------------------
+You should explain the stack in four layers:
+
+1. FRONTEND (User Interface):
+   - HTML5 & CSS3: Customized dark-themed, glassmorphic layout.
+   - Jinja2: Python template engine used to dynamically insert data.
+   - HTMX: A lightweight library that allows loading parts of the page 
+     asynchronously (AJAX) without writing complex JavaScript. It keeps 
+     the app fast and responsive.
+
+2. BACKEND (Server Logic):
+   - FastAPI: A modern, high-performance web framework for Python. 
+     It handles user login, admin forms, and route requests.
+
+3. DATABASES (Storage):
+   - SQLite: A lightweight, serverless relational database. It stores 
+     users, chat histories, safety resources, and safety articles.
+   - ChromaDB: A specialized "Vector Database" used for the AI's search.
+
+4. LOCAL AI ENGINE (Intelligence):
+   - PyTorch: The underlying machine learning framework.
+   - Sentence-Transformers: Loads a small embedding model 
+     ("all-MiniLM-L6-v2") to convert words into numerical vectors.
+   - HuggingFace Transformers: Loads the main language model 
+     ("TinyLlama-1.1B-Chat-v1.0") to generate conversational responses.
+
+------------------------------------------------------------------------
+SECTION 3: HOW THE CHATBOT WORKS STEP-BY-STEP (Under the Hood)
+------------------------------------------------------------------------
+When you type "my friend is getting bullied" and press Send, this 
+exact workflow happens:
+
+STEP 1: USER INPUT & FRONTEND RESPONSE
+- JavaScript intercepts the form submit. It instantly appends your 
+  message to the screen and displays a glowing loader with a progress bar.
+- HTMX sends a POST request with your query to the backend (/chat/message).
+
+STEP 2: EMERGENCY KEYWORD CHECK (Bypass)
+- The backend checks your message against a list of crisis keywords 
+  (e.g., "kill myself", "suicide").
+- If matched, it immediately returns an EMERGENCY_RESPONSE (pointing to 
+  specific crisis numbers and text lines) in less than 0.01 seconds.
+
+STEP 3: RAG RETRIEVAL (Semantic Search)
+- If it is not an emergency, your message is sent to the RAG service.
+- The system converts your message into numbers (embeddings) and queries 
+  the Vector Database (ChromaDB).
+- ChromaDB finds the top 2 matching safety documents/articles.
+
+STEP 4: PROMPT CONSTRUCTION
+- The system builds a structured prompt for the AI model:
+  * System Prompt: "You are SafePath AI..."
+  * RAG Context: [Inserts the top 2 retrieved documents here]
+  * Conversation History: [Inserts the last 15 chat messages for context]
+  * User Query: "my friend is getting bullied"
+- The prompt is formatted in TinyLlama's chat structure (<|system|>, etc.).
+
+STEP 5: LOCAL AI GENERATION
+- If LLM Mode is enabled (default), the TinyLlama model reads the prompt and 
+  generates a response word-by-word on your CPU.
+- If LLM Mode is disabled (presentation mode), the system uses the 
+  Intelligent Fallback Engine. It immediately formats the retrieved 
+  RAG documents into a clean, custom template answer in <0.2 seconds.
+
+STEP 6: SAFETY DISCLAIMER APPEND & RENDER
+- The backend appends a standard disclaimer ("I am an AI assistant...") 
+  to the response.
+- The backend saves the message to SQLite and returns the HTML bubbles.
+- The frontend JavaScript removes the loading bar and displays the response.
+
+------------------------------------------------------------------------
+SECTION 4: KEY TERMINOLOGY EXPLAINED FOR VIVA/PRESENTATION
+------------------------------------------------------------------------
+You must understand these four terms. Examiners love asking about them:
+
+1. What is RAG (Retrieval-Augmented Generation)?
+   Standard AI models (like TinyLlama) don't know the specific safety 
+   guidelines or helpline contacts in your project. RAG solves this. 
+   Before sending the question to the AI, we "retrieve" relevant articles 
+   from our local database and "augment" (add) them to the AI's prompt 
+   so the AI can give accurate, factual answers.
+
+2. What are "Embeddings"?
+   Computers cannot understand English. An embedding model converts 
+   sentences into a list of numbers (e.g. 384 dimensions). Sentences 
+   with similar meanings are close to each other in this mathematical space. 
+
+3. What is a Vector Database (ChromaDB)?
+   A traditional database (SQLite) searches for exact words (like "abuse"). 
+   A vector database searches for *meanings*. If the user searches for 
+   "my partner checks my messages", ChromaDB finds articles about 
+   "digital surveillance" even though the words don't match exactly.
+
+4. What is a Local LLM (Large Language Model)?
+   A neural network model trained on text. We use "TinyLlama-1.1B", 
+   meaning it has 1.1 billion parameters. It is small enough to load into 
+   system memory (uses ~2.2 GB RAM) and run on standard home computers.
+
+------------------------------------------------------------------------
+SECTION 5: SYSTEM OPTIMIZATION EXPLAINED
+------------------------------------------------------------------------
+If the examiner asks: "Why did you choose these specific settings?"
+
+- Max Tokens (150): Reduced from 400. Text generation on CPU takes time. 
+  By limiting responses to 150 tokens, we speed up generation by 60% 
+  while keeping safety guidelines concise.
+- RAG Limit (2 chunks): Reduces the size of the prompt sent to the LLM, 
+  speeding up the initial prompt-reading phase.
+- Thread Tuning: PyTorch CPU threads are explicitly set to match your 
+  physical CPU core count to prevent CPU core starvation and speed up math.
+
+------------------------------------------------------------------------
+SECTION 6: EXAMINER Q&A CHEATSHEET (Read before presenting!)
+------------------------------------------------------------------------
+
+Q1: What is the main difference between SQLite and ChromaDB in your app?
+A: SQLite is a relational database used to store persistent structured data 
+   like user accounts, settings, and chat history. ChromaDB is a vector 
+   database used to store and search text segments based on their semantic 
+   meaning (embeddings) for the chatbot.
+
+Q2: Why did you choose FastAPI instead of Django or Flask?
+A: FastAPI is asynchronous, extremely fast, and automatically handles data 
+   validation. It allows the local RAG chatbot to run concurrently without 
+   blocking the server.
+
+Q3: How does the chatbot remember previous messages?
+A: When a user sends a query, we query SQLite for the last 15 messages in 
+   that chat session. We format and insert these messages directly into 
+   the prompt context so the local LLM knows the conversation context.
+
+Q4: What happens if your local LLM crashes or is slow?
+A: The chatbot contains an intelligent template fallback engine. If the LLM 
+   fails to load or is turned off, the system automatically falls back to 
+   reading the relevant RAG chunks and dynamically building a response 
+   directly from the knowledge base, returning it instantly.
+
+Q5: Why did you use HTMX instead of React or Vue?
+A: React/Vue require complex build tools, node_modules, and client-side routers. 
+   HTMX allows us to perform seamless dynamic updates (AJAX) using pure 
+   HTML attributes, keeping our codebase clean and lightweight.
+========================================================================

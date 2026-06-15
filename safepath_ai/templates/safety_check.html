@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Safety Assessment Questionnaire - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="content-container" style="max-width: 800px; margin: 2rem auto; padding: 0 1rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <span style="font-size: 3rem;">🛡️</span>
+        <h1 style="font-size: 2.5rem; margin-top: 1rem; margin-bottom: 0.5rem; background: linear-gradient(135deg, #A855F7, #6366F1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Safety Assessment
+        </h1>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+            Take this brief, anonymous 5-question questionnaire to evaluate if your current environment or relationship is safe.
+        </p>
+    </div>
+
+    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);">
+        <form action="/safety-check" method="POST">
+            
+            <!-- Question 1 -->
+            <div style="margin-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 1.5rem;">
+                <label style="font-size: 1.15rem; font-weight: bold; color: #FFF; display: block; margin-bottom: 1rem;">
+                    1. Do you feel unsafe at home?
+                </label>
+                <div style="display: flex; gap: 2rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q1" value="yes" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> Yes
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q1" value="no" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> No
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div style="margin-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 1.5rem;">
+                <label style="font-size: 1.15rem; font-weight: bold; color: #FFF; display: block; margin-bottom: 1rem;">
+                    2. Has someone threatened you?
+                </label>
+                <div style="display: flex; gap: 2rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q2" value="yes" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> Yes
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q2" value="no" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> No
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div style="margin-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 1.5rem;">
+                <label style="font-size: 1.15rem; font-weight: bold; color: #FFF; display: block; margin-bottom: 1rem;">
+                    3. Are you being monitored online or on your phone?
+                </label>
+                <div style="display: flex; gap: 2rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q3" value="yes" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> Yes
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q3" value="no" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> No
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div style="margin-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 1.5rem;">
+                <label style="font-size: 1.15rem; font-weight: bold; color: #FFF; display: block; margin-bottom: 1rem;">
+                    4. Are you afraid of someone close to you?
+                </label>
+                <div style="display: flex; gap: 2rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q4" value="yes" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> Yes
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q4" value="no" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> No
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div style="margin-bottom: 2rem; padding-bottom: 1rem;">
+                <label style="font-size: 1.15rem; font-weight: bold; color: #FFF; display: block; margin-bottom: 1rem;">
+                    5. Has someone forced you to do something against your will?
+                </label>
+                <div style="display: flex; gap: 2rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q5" value="yes" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> Yes
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-secondary);">
+                        <input type="radio" name="q5" value="no" required style="width: 1.2rem; height: 1.2rem; accent-color: #A855F7;"> No
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem; font-size: 1.1rem;">
+                📊 Submit Questionnaire
+            </button>
+        </form>
+    </div>
+
+    <!-- Disclaimer Alert -->
+    <div style="margin-top: 2rem; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 1.25rem;">
+        <span style="font-weight: bold; color: #EF4444; display: block; margin-bottom: 0.5rem;">⚠️ Disclaimer:</span>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; margin: 0;">
+            This questionnaire is for educational and screening purposes only. It is not professional medical, psychiatric, psychological, or legal advice. If you feel you are in danger or have an emergency, please call 911 or visit local emergency rooms/police stations immediately.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} - SafePath AI Guide{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <!-- Back Navigation -->
+    <a href="/articles" style="color: var(--primary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem;">
+        &larr; Back to Articles
+    </a>
+
+    <article>
+        <div class="detail-header">
+            <span class="badge" style="background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.2); color: var(--primary); margin-bottom: 0.75rem;">
+                {{ article.category }}
+            </span>
+            <h1 class="detail-title">{{ article.title }}</h1>
+            <div class="detail-meta">
+                <span>📅 Published: {{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                <span>🔒 Local Reference</span>
+            </div>
+        </div>
+
+        <div class="detail-content" style="white-space: pre-wrap;">{{ article.content }}</div>
+    </article>
+</div>
+{% endblock %}

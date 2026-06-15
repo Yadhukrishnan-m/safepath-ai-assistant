@@ -1,0 +1,22 @@
+{% if sessions %}
+    {% for s in sessions %}
+        <div class="session-item-container" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%;">
+            <a href="/chat?session_id={{ s.id }}" 
+               class="session-item {% if active_session and active_session.id == s.id or active_session_id == s.id %}active{% endif %}"
+               style="flex: 1;">
+                <span class="session-title" title="{{ s.title }}">{{ s.title }}</span>
+            </a>
+            <button class="delete-sess-btn"
+                    hx-delete="/chat/session/{{ s.id }}"
+                    hx-confirm="Delete this conversation history?"
+                    style="flex-shrink: 0;"
+                    title="Delete Chat">
+                🗑️
+            </button>
+        </div>
+    {% endfor %}
+{% else %}
+    <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; margin-top: 1rem; padding: 0 1rem;">
+        No previous conversations.
+    </p>
+{% endif %}

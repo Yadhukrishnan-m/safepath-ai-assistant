@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Chat History - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="section-container" style="max-width: 900px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h1 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 800;">
+            Secure Chat History
+        </h1>
+        <form action="/chat/session/new" method="POST">
+            <button type="submit" class="btn btn-primary" id="btn-history-new-chat">
+                ➕ Start New Chat
+            </button>
+        </form>
+    </div>
+    
+    <p style="color: var(--text-secondary); margin-bottom: 2.5rem;">
+        View, reopen, or delete previous secure conversations. Your chat logs are stored entirely in your local database.
+    </p>
+
+    <div class="card" style="padding: 0; overflow: hidden; border-radius: var(--border-radius); background: rgba(30, 41, 59, 0.4);">
+        {% if sessions %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.6); color: #FFF; font-weight: 600;">
+                            <th style="padding: 1rem 1.5rem;">Session Title</th>
+                            <th style="padding: 1rem 1.5rem;">Date Created</th>
+                            <th style="padding: 1rem 1.5rem; text-align: center;">Messages</th>
+                            <th style="padding: 1rem 1.5rem; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for session in sessions %}
+                            <tr id="session-row-{{ session.id }}" class="table-row-hover" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background-color 0.2s;">
+                                <td style="padding: 1.25rem 1.5rem; font-weight: 700; color: #FFF;">
+                                    <a href="/chat?session_id={{ session.id }}" style="color: #FFF; text-decoration: none; display: flex; align-items: center; gap: 0.5rem;">
+                                        💬 {{ session.title }}
+                                    </a>
+                                </td>
+                                <td style="padding: 1.25rem 1.5rem; color: var(--text-secondary);">
+                                    {{ session.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                </td>
+                                <td style="padding: 1.25rem 1.5rem; text-align: center;">
+                                    <span class="badge" style="background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.2); color: #60A5FA; padding: 0.25rem 0.6rem; font-size: 0.8rem;">
+                                        {{ session.messages|length }}
+                                    </span>
+                                </td>
+                                <td style="padding: 1.25rem 1.5rem; text-align: right;">
+                                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                        <a href="/chat/export/{{ session.id }}" class="btn btn-secondary btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                            📥 Export
+                                        </a>
+                                        <a href="/chat?session_id={{ session.id }}" class="btn btn-secondary btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">
+                                            📂 Open
+                                        </a>
+                                        <button class="btn btn-danger btn-sm"
+                                                hx-delete="/chat/session/{{ session.id }}"
+                                                hx-confirm="Are you sure you want to permanently delete this chat session? This action cannot be undone."
+                                                hx-target="#session-row-{{ session.id }}"
+                                                hx-swap="outerHTML swap:0.5s"
+                                                style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">
+                                            🗑️ Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 4rem 2rem;">
+                <span style="font-size: 3.5rem; display: block; margin-bottom: 1.5rem;">💬</span>
+                <h3 style="color: #FFF; font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 1.35rem;">No conversations found</h3>
+                <p style="color: var(--text-secondary); max-width: 400px; margin: 0 auto 1.5rem;">
+                    You have not started any secure chat sessions yet. Your conversations will appear here once you initiate one.
+                </p>
+                <form action="/chat/session/new" method="POST">
+                    <button type="submit" class="btn btn-primary">
+                        💬 Start Secure Chat Session
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.table-row-hover:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+.table-row-hover htmx-swapping {
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+}
+</style>
+{% endblock %}

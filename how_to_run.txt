@@ -1,0 +1,131 @@
+========================================================================
+                      SAFEPATH AI - HOW TO RUN GUIDE
+========================================================================
+
+Follow these step-by-step instructions to set up and run SafePath AI
+on a completely new computer with nothing pre-installed.
+
+------------------------------------------------------------------------
+STEP 1: INSTALL PYTHON
+------------------------------------------------------------------------
+Python is the programming language that SafePath AI is written in.
+
+1. Download Python:
+   Go to the official website: https://www.python.org/downloads/
+   Click the yellow button to download Python (recommended version: 3.11.x).
+
+2. Run the Installer:
+   Double-click the downloaded file (e.g., python-3.11.x-amd64.exe).
+   
+   *** CRITICAL STEP ***
+   Check the box at the bottom that says: "Add python.exe to PATH".
+   If you do not check this, your computer will not recognize python commands.
+   
+   Click "Install Now", wait for it to complete, and click "Close".
+
+------------------------------------------------------------------------
+STEP 2: OPEN YOUR TERMINAL (COMMAND LINE)
+------------------------------------------------------------------------
+- On Windows: Press the Windows Key, type "PowerShell", and press Enter.
+- On Mac: Press Command + Spacebar, type "Terminal", and press Enter.
+
+------------------------------------------------------------------------
+STEP 3: NAVIGATE TO THE SAFEPATH AI FOLDER
+------------------------------------------------------------------------
+Type 'cd' (change directory), press space, then drag-and-drop the project
+folder from your file explorer directly into the terminal window.
+
+Example command:
+   cd "C:\Users\YourName\Documents\chat_bot"
+
+Press Enter.
+
+------------------------------------------------------------------------
+STEP 4: CREATE A VIRTUAL ENVIRONMENT
+------------------------------------------------------------------------
+A virtual environment is a isolated workspace for this project's packages.
+
+Type this command and press Enter:
+   python -m venv venv
+
+Wait 10-20 seconds for it to complete.
+
+------------------------------------------------------------------------
+STEP 5: ACTIVATE THE VIRTUAL ENVIRONMENT
+------------------------------------------------------------------------
+Tell your terminal to start using the isolated workspace.
+
+- On Windows (PowerShell):
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+   .\venv\Scripts\Activate.ps1
+
+- On Windows (Command Prompt):
+   venv\Scripts\activate.bat
+
+- On Mac / Linux:
+   source venv/bin/activate
+
+You should now see "(venv)" at the beginning of your terminal prompt line.
+
+------------------------------------------------------------------------
+STEP 6: INSTALL THE PROJECT DEPENDENCIES
+------------------------------------------------------------------------
+Type this command to download and install the required libraries: cd safepath_ai
+   pip install -r requirements.txt
+
+* Note: This requires an active internet connection and can take a few minutes
+  because it downloads local offline AI libraries (like PyTorch and ChromaDB).
+
+------------------------------------------------------------------------
+STEP 7: RUN THE APPLICATION
+------------------------------------------------------------------------
+Type this command to start the local application server:
+   python -m uvicorn safepath_ai.app:app --reload
+
+You will see log messages, ending with:
+   INFO: Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+
+------------------------------------------------------------------------
+STEP 8: OPEN THE WEB INTERFACE
+------------------------------------------------------------------------
+1. Open your web browser (Chrome, Edge, Safari, Firefox).
+2. Go to the address: http://127.0.0.1:8000
+3. SafePath AI is now running. You can:
+   - Click "Start Safe Chat" to chat with the offline AI.
+   - Go to the Admin Center (/admin) to upload PDF or TXT documents.
+
+------------------------------------------------------------------------
+STEP 9: STOPPING THE APPLICATION
+------------------------------------------------------------------------
+1. Go back to your terminal window.
+2. Press "Ctrl + C" on your keyboard to stop the server.
+3. You can now close the terminal. To run the app in the future, you only
+   need to repeat Step 2, 3, 5, and 7!
+
+------------------------------------------------------------------------
+STEP 10: CPU-FRIENDLY (INSTANT) MODE FOR PRESENTATIONS
+------------------------------------------------------------------------
+Generating text using a local LLM on a standard CPU (without a dedicated Nvidia
+graphics card) can be slow (taking 30-60 seconds per response).
+
+If you are presenting the project and want INSTANT, 1-second responses:
+You can disable the local LLM generation. The chatbot will instantly use our
+Intelligent RAG-based Template Engine to form safety answers using matching
+knowledge base context.
+
+- On Windows (PowerShell):
+  $env:SAFEPATH_USE_LLM="False"
+  python -m uvicorn safepath_ai.app:app --reload
+
+- On Windows (Command Prompt):
+  set SAFEPATH_USE_LLM=False
+  python -m uvicorn safepath_ai.app:app --reload
+
+- On Mac / Linux:
+  export SAFEPATH_USE_LLM=False
+  python -m uvicorn safepath_ai.app:app --reload
+
+This guarantees instant responses (<0.5 seconds) while still retrieving and
+displaying highly relevant safety information based on the user's question.
+========================================================================
+

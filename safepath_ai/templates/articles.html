@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Safety Articles & Guidance - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="section-container" style="max-width: 900px;">
+    <h1 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">
+        Safety Articles & Guides
+    </h1>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+        Read curated educational articles to help you identify patterns of abuse, cyberbullying, or harassment, along with actionable advice on personal safety.
+    </p>
+
+    <!-- Filter Category Chips -->
+    <div class="list-filter">
+        <button class="filter-chip active" onclick="filterCategory('all', event)">All Articles</button>
+        {% for cat in categories %}
+            <button class="filter-chip" onclick="filterCategory('{{ cat }}', event)">{{ cat }}</button>
+        {% endfor %}
+    </div>
+
+    <!-- Articles List -->
+    <div id="articles-list" style="display: flex; flex-direction: column; margin-top: 2rem;">
+        {% if articles %}
+            {% for article in articles %}
+                <div class="article-summary-card article-item-card" data-category="{{ article.category }}">
+                    <span class="article-meta">{{ article.category }}</span>
+                    <a href="/articles/{{ article.id }}" class="article-title-link">{{ article.title }}</a>
+                    <p class="article-preview">
+                        {% if article.content|length > 220 %}
+                            {{ article.content[:220] }}...
+                        {% else %}
+                            {{ article.content }}
+                        {% endif %}
+                    </p>
+                    <div>
+                        <a href="/articles/{{ article.id }}" class="read-more-link">
+                            Read Full Guide &rarr;
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="card" style="text-align: center; padding: 3rem; margin-top: 2rem;">
+                <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">📓</span>
+                <h3 class="card-title">No articles published.</h3>
+                <p class="card-desc">Write and publish safety articles using the <a href="/admin" style="color: var(--primary); text-decoration: underline;">Admin panel</a> to make them appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function filterCategory(category, event) {
+    document.querySelectorAll('.filter-chip').forEach(el => el.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    const items = document.querySelectorAll('.article-item-card');
+    items.forEach(item => {
+        const itemCat = item.getAttribute('data-category');
+        if (category === 'all' || itemCat === category) {
+            item.style.display = 'flex';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

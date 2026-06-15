@@ -1,0 +1,33 @@
+{% if resources %}
+    {% for r in resources %}
+        <tr id="resource-row-{{ r.id }}">
+            <td style="font-weight: 600; color: #FFF;">{{ r.title }}</td>
+            <td>
+                <span class="badge" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: var(--secondary); margin-bottom: 0;">
+                    {{ r.category }}
+                </span>
+            </td>
+            <td>{{ r.contact_info or "N/A" }}</td>
+            <td style="text-align: center;">
+                <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                    <a href="/admin/resource/{{ r.id }}/edit" class="btn btn-secondary btn-sm" style="padding: 0.3rem 0.5rem; line-height: 1; text-decoration: none; display: inline-flex; align-items: center;">
+                        ✏️ Edit
+                    </a>
+                    <button class="btn btn-danger btn-sm"
+                            hx-delete="/admin/resource/{{ r.id }}"
+                            hx-target="#resource-row-{{ r.id }}"
+                            hx-swap="outerHTML"
+                            style="padding: 0.3rem 0.5rem; line-height: 1; display: inline-flex; align-items: center;">
+                        🗑️ Delete
+                    </button>
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% else %}
+    <tr>
+        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No resources registered yet.
+        </td>
+    </tr>
+{% endif %}

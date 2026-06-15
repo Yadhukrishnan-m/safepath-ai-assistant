@@ -1,0 +1,51 @@
+<div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+    {% for resource in resources %}
+        <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+                    <h3 style="margin: 0; font-size: 1.25rem; color: #FFF;">{{ resource.title }}</h3>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <span class="badge">{{ resource.category }}</span>
+                        
+                        <!-- Bookmark Button -->
+                        {% if resource.id in bookmarked_ids %}
+                            <button class="btn btn-secondary btn-sm"
+                                    hx-delete="/resources/bookmark/{{ resource.id }}"
+                                    hx-swap="outerHTML"
+                                    style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">
+                                ⭐ Bookmarked
+                            </button>
+                        {% else %}
+                            <button class="btn btn-outline btn-sm"
+                                    hx-post="/resources/bookmark/{{ resource.id }}"
+                                    hx-swap="outerHTML"
+                                    style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">
+                                ☆ Bookmark
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); margin: 0.75rem 0 0 0; font-size: 0.95rem; line-height: 1.5;">
+                    {{ resource.description }}
+                </p>
+            </div>
+            
+            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.75rem;">
+                {% if resource.contact_info and resource.contact_info != "N/A" %}
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">
+                        📞 <strong>Contact:</strong> {{ resource.contact_info }}
+                    </span>
+                {% endif %}
+                {% if resource.website and resource.website != "N/A" %}
+                    <a href="{{ resource.website }}" target="_blank" style="color: #A855F7; font-size: 0.9rem; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
+                        🌐 Website ↗
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 4rem 1rem; color: var(--text-secondary); background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border-color);">
+            No resources match your search criteria.
+        </div>
+    {% endfor %}
+</div>

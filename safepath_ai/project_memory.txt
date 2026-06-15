@@ -1,0 +1,282 @@
+SafePath AI - Project Memory
+
+================================================
+Entry 1: Project Foundation (Phase 1 Startup)
+================================================
+Date: 2026-06-14
+Time: 14:15:00+05:30
+Objective: Initializing Phase 1 of SafePath AI. Building the project skeleton, establishing database models, creating simple admin forms, and developing working Home, Resources, Articles, and Chat pages using FastAPI, SQLAlchemy, Jinja2, and HTMX.
+Features Added: None (Initialization)
+Files Created:
+  - safepath_ai/project_memory.txt
+Files Modified: None
+Database Changes: None
+Dependencies Added: FastAPI, SQLAlchemy, Jinja2, HTMX, SQLite, ChromaDB, Pytest, Uvicorn (to be defined in requirements.txt)
+Problems Encountered: None
+Solutions: None
+Next Steps:
+  1. Create requirements.txt
+  2. Implement SQLite and SQLAlchemy setup
+  3. Create models (chat, resource, article)
+  4. Create templates and static assets (CSS, HTMX)
+  5. Implement routes, services, and tests
+  6. Create Dockerfile and docker-compose.yml
+
+================================================
+Entry 2: Phase 1 Foundations Completed
+================================================
+Date: 2026-06-14
+Time: 14:36:00+05:30
+Objective: Complete Phase 1 foundation development and verify the server, local RAG chatbot, resources, articles, admin dashboard, tests, and Docker support.
+Features Added:
+  - SQLite Database models & migrations (chat_sessions, chat_messages, resources, articles)
+  - RAG service using local ChromaDB persistent index
+  - AI Service with local intent classifier and database backup query support
+  - Admin dashboard with dynamic creation forms and HTMX-powered resource/article deleting
+  - Public resources directory with interactive frontend categories filtering
+  - Public articles hub and reader with markdown support
+  - Chat screen with real-time HTMX append and auto-scrolling
+  - Automated Pytest test suite for database and CRUD validations
+  - Docker & Docker Compose setup
+Files Created:
+  - safepath_ai/requirements.txt
+  - safepath_ai/config.py
+  - safepath_ai/database.py
+  - safepath_ai/models/__init__.py
+  - safepath_ai/models/chat.py
+  - safepath_ai/models/resource.py
+  - safepath_ai/models/article.py
+  - safepath_ai/routes/admin.py
+  - safepath_ai/routes/resources.py
+  - safepath_ai/routes/chat.py
+  - safepath_ai/services/rag_service.py
+  - safepath_ai/services/ai_service.py
+  - safepath_ai/services/resource_service.py
+  - safepath_ai/static/style.css
+  - safepath_ai/templates/base.html
+  - safepath_ai/templates/index.html
+  - safepath_ai/templates/resources.html
+  - safepath_ai/templates/articles.html
+  - safepath_ai/templates/article_detail.html
+  - safepath_ai/templates/admin.html
+  - safepath_ai/templates/partials/resource_list.html
+  - safepath_ai/templates/partials/article_list.html
+  - safepath_ai/templates/partials/chat_bubbles.html
+  - safepath_ai/templates/partials/sidebar_list.html
+  - safepath_ai/tests/__init__.py
+  - safepath_ai/tests/test_database.py
+  - safepath_ai/Dockerfile
+  - safepath_ai/docker-compose.yml
+  - safepath_ai/README.md
+  - safepath_ai/docs/architecture.md
+  - safepath_ai/uploads/.gitkeep
+  - safepath_ai/chroma_db/.gitkeep
+Files Modified:
+  - safepath_ai/project_memory.txt
+Database Changes:
+  - Added SQLite tables: chat_sessions, chat_messages, resources, articles
+Dependencies Added:
+  - fastapi, uvicorn, jinja2, sqlalchemy, python-multipart, chromadb, pytest, httpx
+Problems Encountered:
+  - 1. Uvicorn couldn't resolve 'safepath_ai' package paths when executed from within the project folder.
+  - 2. Starlette upgraded its TemplateResponse signature, throwing 500 errors when passing positional arguments.
+  - 3. Jinja2 rendering threw syntax error due to mismatching {% block %} instead of {% endfor %} inside loops.
+  - 4. Port 8000 was already bound by an orphaned Python process.
+Solutions:
+  - 1. Executed Uvicorn from the parent workspace root folder.
+  - 2. Standardized TemplateResponse calls to use explicit keyword arguments (request=request, name=..., context=...).
+  - 3. Corrected template looping tags in resources.html and articles.html.
+  - 4. Checked NetTCPConnection and forcefully terminated the orphaned process.
+Next Steps:
+  - Wait for Phase 2 guidelines from the developer to extend the AI Chatbot and local knowledge base capabilities.
+
+================================================
+Entry 3: AI Chatbot Foundation & Chat History (Phase 2 Completed)
+================================================
+Date: 2026-06-14
+Time: 14:42:00+05:30
+Objective: Implement a secure Chat page, Chat backend routes, Chat history database tables, session management, dynamic title generation, rule-based AI safety guidance replies, chat history screen, and E2E browser checks.
+Features Added:
+  - Smart chat title generation (detecting first query patterns, e.g. phone monitoring -> "Phone Privacy Concern").
+  - Dedicated rule-based AI responders in services/ai_service.py for "what is domestic violence", "i feel unsafe", and "someone is threatening me".
+  - Dedicated History page (/chat/history) listing previous sessions, creation timestamps, and message counts.
+  - Interactive history deletion using HTMX dynamic row removal (HX-Current-URL conditional responses).
+  - Navigation links integration for history.
+  - Full automated pytest coverage for chat sessions, message storage, cascades, title generation, and safety response generation.
+Files Created:
+  - safepath_ai/templates/history.html
+  - safepath_ai/tests/test_chat.py
+Files Modified:
+  - safepath_ai/routes/chat.py
+  - safepath_ai/services/ai_service.py
+  - safepath_ai/templates/base.html
+  - safepath_ai/README.md
+  - safepath_ai/project_memory.txt
+Database Changes:
+  - Standardized relational integrity between chat_sessions and chat_messages with CASCADE deletes.
+Dependencies Added: None (Reused existing requirements)
+Problems Encountered:
+  - 1. Deleting a chat session from the history page redirected to /chat due to the global HX-Redirect header on HTMX deletes.
+Solutions:
+  - 1. Inspected HX-Current-URL header in the delete_session endpoint; returned empty response (status 200) without HX-Redirect if requested from the history page.
+Next Steps:
+  - Wait for Phase 3 guidelines from the developer to extend local model integration or UI features.
+
+
+================================================
+Entry 4: Local Knowledge Base & RAG Integration (Phase 3 Completed)
+================================================
+Date: 2026-06-14
+Time: 15:00:00+05:30
+Objective: Transform the rule-based chatbot into a fully working offline Retrieval-Augmented Generation (RAG) assistant using local document parsing (PDF/TXT), sentence embedding generation (Sentence Transformers all-MiniLM-L6-v2), persistent vector database (ChromaDB), search diagnostic testing page, and integrated chatbot context building.
+Features Added:
+  - Document Upload & Management in Admin Panel under a dedicated "📂 Knowledge Base" tab.
+  - Text extraction pipeline for plain text (.txt) and PDF (.pdf) documents (using PyPDF).
+  - Cleaning and overlapping chunking mechanism for source document indexing.
+  - Local vector indexing of document chunks in ChromaDB with persistent storage.
+  - ChromaDB automatic delete hook synchronizing vector deletions when SQLite metadata is deleted.
+  - Diagnostic search diagnostic page at `/knowledge/search` to query vector chunks and inspect distances.
+  - Chatbot RAG integration querying the vector index first and fallback second, with strict hallucination safeguards ("I couldn't find relevant information in the current knowledge base").
+  - Model-agnostic local model runner abstraction (LocalModelRunner) supporting TinyLlama, Phi-3 Mini, Gemma, and Mistral Small configuration.
+  - Comprehensive automated pytest suite covering all RAG operations (extraction, cleaning, chunking, embedding, vector storage, retrieval, endpoint upload, and deletion).
+Files Created:
+  - safepath_ai/models/knowledge.py
+  - safepath_ai/templates/partials/knowledge_list.html
+  - safepath_ai/templates/partials/search_results.html
+  - safepath_ai/templates/knowledge_search.html
+  - safepath_ai/tests/test_rag.py
+Files Modified:
+  - safepath_ai/models/__init__.py
+  - safepath_ai/app.py
+  - safepath_ai/requirements.txt
+  - safepath_ai/templates/admin.html
+  - safepath_ai/routes/admin.py
+  - safepath_ai/routes/resources.py
+  - safepath_ai/services/rag_service.py
+  - safepath_ai/services/ai_service.py
+  - safepath_ai/README.md
+  - safepath_ai/project_memory.txt
+Database Changes:
+  - Added SQLite table: knowledge_documents (id, title, filename, file_type, upload_date).
+Dependencies Added:
+  - pypdf, sentence-transformers
+Problems Encountered:
+  - 1. ChromaDB initialization returned ValueError for embedding function conflict because the default ONNX embedding function was persisted during previous runs.
+Solutions:
+  - 1. Handled the ValueError in rag_service.py by catching the conflict, deleting the existing collection, and recreating it using SentenceTransformer(all-MiniLM-L6-v2).
+Next Steps:
+  - Deliver project demo walkthrough and confirm all features operate fully offline.
+
+
+================================================
+Entry 5: Safety & Management Features (Phase 4 Completed)
+================================================
+Date: 2026-06-14
+Time: 15:20:00+05:30
+Objective: Complete safety assessment screening questionnaire, emergency guidance page, advanced resources search and category recommended results, resources bookmark management, chat search, and chat transcript export to TXT.
+Features Added:
+  - Safety Check questionnaire at `/safety-check` (evaluates score 0-5, classifies Low/Moderate/High concern level, returns dynamic category recommendations with disclaimer).
+  - Emergency safety guidance page at `/emergency` loaded dynamically from SQLite `emergency_guidance` table.
+  - SQLite auto-seeding of emergency guidance steps and categorized local resources on startup.
+  - Search Safety Directory page at `/resources/search` with keyword input search, category dropdown filters, and HTMX search result updates.
+  - Saved Safety Resources bookmark management page at `/bookmarks` with interactive bookmarking toggle buttons.
+  - Chat history search at `/chat/search` to find past sessions by keyword.
+  - Chat transcript export to TXT at `/chat/export/{session_id}` (downloads full text file including Title, Date, messages with roles and timestamps).
+  - Admin Edit capabilities for Resources and Articles (GET and POST edit forms with logging).
+  - 18 passing tests covering all features in SQLite/ChromaDB.
+Files Created:
+  - safepath_ai/models/emergency.py
+  - safepath_ai/models/bookmark.py
+  - safepath_ai/models/assessment.py
+  - safepath_ai/templates/safety_check.html
+  - safepath_ai/templates/safety_check_result.html
+  - safepath_ai/templates/emergency.html
+  - safepath_ai/templates/resources_search.html
+  - safepath_ai/templates/partials/resource_search_results.html
+  - safepath_ai/templates/bookmarks.html
+  - safepath_ai/templates/chat_search.html
+  - safepath_ai/templates/admin_edit_resource.html
+  - safepath_ai/templates/admin_edit_article.html
+  - safepath_ai/tests/test_features.py
+Files Modified:
+  - safepath_ai/models/__init__.py
+  - safepath_ai/models/knowledge.py
+  - safepath_ai/app.py
+  - safepath_ai/routes/admin.py
+  - safepath_ai/routes/resources.py
+  - safepath_ai/routes/chat.py
+  - safepath_ai/services/resource_service.py
+  - safepath_ai/templates/base.html
+  - safepath_ai/templates/chat.html
+  - safepath_ai/templates/history.html
+  - safepath_ai/templates/admin.html
+  - safepath_ai/templates/partials/knowledge_list.html
+  - safepath_ai/README.md
+  - safepath_ai/project_memory.txt
+Database Changes:
+  - Added SQLite tables: bookmarked_resources, safety_assessments, emergency_guidance.
+  - Migrated knowledge_documents to include chunk_count column.
+Dependencies Added: None
+Problems Encountered:
+  - 1. Questionnaire test failed because the span tag in `Score: <span>0</span>` split the literal string "Score: 0".
+  - 2. Test DB fixture deleted seeded emergency guidance and resources, breaking dynamic tests.
+Solutions:
+  - 1. Modified test assertion to verify score "0" and concern level independently of HTML markup.
+  - 2. Added automatic database re-seeding of emergency guidance and resources directly into the test fixture.
+Next Steps:
+  - Handover and user walkthrough.
+
+================================================
+Entry 6: Phase 5 — Real Local AI Integration & Context-Aware Chat
+================================================
+Date: 2026-06-14
+Time: 18:30:00+05:30
+Objective: Replace repetitive rule-based responses with a real local LLM pipeline.
+  - Removed all hardcoded if/else response trees and keyword-matching templates.
+  - Implemented TinyLlama-1.1B-Chat-v1.0 via HuggingFace Transformers pipeline.
+  - Added context-aware prompting with the last N conversation messages.
+  - Improved RAG integration: retrieved chunks injected into LLM prompt.
+  - Created intelligent template fallback engine when LLM unavailable.
+  - Emergency keyword detection bypasses LLM for instant crisis responses.
+  - Added /admin/ai-debug page showing model status, RAG chunks, prompt, response, timing.
+  - Externalized all model configuration to config.py and environment variables.
+  - Written comprehensive test suite (test_ai_service.py) for response diversity.
+
+Architecture (ai_service.py):
+  1. Emergency keyword check → immediate EMERGENCY_RESPONSE
+  2. RAG retrieval via ChromaDB (query_knowledge_base, RAG_TOP_K=4)
+  3. Build structured prompt (system + RAG context + conversation history + user message)
+  4. LocalLLMEngine.generate() → TinyLlama via transformers pipeline
+  5. template_response() fallback if LLM unavailable
+  6. Append safety disclaimer to every response
+
+Configuration (config.py / env vars):
+  - SAFEPATH_MODEL: HuggingFace model ID
+  - SAFEPATH_TEMPERATURE: 0.7
+  - SAFEPATH_MAX_TOKENS: 400
+  - SAFEPATH_TOP_P: 0.9
+  - SAFEPATH_TOP_K: 50
+  - SAFEPATH_CONTEXT_WINDOW: 15 (messages)
+  - SAFEPATH_RAG_TOP_K: 4 (chunks)
+
+Files Created:
+  - safepath_ai/tests/test_ai_service.py
+  - safepath_ai/templates/admin_ai_debug.html
+Files Modified:
+  - safepath_ai/services/ai_service.py (complete rewrite)
+  - safepath_ai/config.py (LLM config settings added)
+  - safepath_ai/routes/admin.py (/admin/ai-debug route added)
+  - safepath_ai/templates/admin.html (AI Debug button added)
+  - safepath_ai/project_memory.txt
+Database Changes: None
+Dependencies Added: None (transformers + torch already installed)
+Problems Encountered:
+  - NameError: 'SessionLocal' was caused by stale .pyc cache. Fixed by clearing __pycache__.
+  - torch_dtype deprecated in new transformers version; changed to dtype.
+Solutions:
+  - Cleared all __pycache__ directories.
+  - Updated dtype parameter in transformers pipeline call.
+Next Steps:
+  - Run the server and verify LLM integration end-to-end.
+  - If TinyLlama is too slow on CPU, switch to template_engine mode (always available).
+

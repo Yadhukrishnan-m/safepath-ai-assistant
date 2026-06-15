@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Results - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="content-container" style="max-width: 800px; margin: 2rem auto; padding: 0 1rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem; color: #FFF;">Assessment Result</h1>
+        <p style="color: var(--text-secondary);">Here is the scoring summary and recommended actions based on your answers.</p>
+    </div>
+
+    <!-- Scoring Display Card -->
+    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 2.5rem; text-align: center; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); margin-bottom: 2rem;">
+        <span style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Concern level</span>
+        
+        {% if result_concern == "Low Concern" %}
+            <h2 style="font-size: 2.5rem; color: #10B981; margin: 0 0 1rem 0;">🟢 {{ result_concern }}</h2>
+            <div style="max-width: 600px; margin: 0 auto; line-height: 1.6; color: var(--text-secondary);">
+                Based on your answers, there are low indicators of immediate safety concerns. However, relationship dynamics can be complex. We encourage you to read our resources or use the chatbot if you ever have any questions or feel uncomfortable.
+            </div>
+        {% elif result_concern == "Moderate Concern" %}
+            <h2 style="font-size: 2.5rem; color: #F59E0B; margin: 0 0 1rem 0;">🟡 {{ result_concern }}</h2>
+            <div style="max-width: 600px; margin: 0 auto; line-height: 1.6; color: var(--text-secondary);">
+                Your answers suggest some warning signs or moderate concerns for your safety or digital privacy. We strongly recommend making a safety plan, talking to a trusted friend or support service, and reviewing the safety resources below.
+            </div>
+        {% else %}
+            <h2 style="font-size: 2.5rem; color: #EF4444; margin: 0 0 1rem 0;">🔴 {{ result_concern }}</h2>
+            <div style="max-width: 600px; margin: 0 auto; line-height: 1.6; color: var(--text-secondary); font-weight: 500;">
+                Your responses indicate severe safety indicators and high concerns. Your safety is a priority. Please consider connecting with professional crisis support, formulating a safe exit strategy, or reaching out to local authorities.
+            </div>
+        {% endif %}
+
+        <div style="margin-top: 1.5rem; display: inline-block; background: rgba(255, 255, 255, 0.05); padding: 0.5rem 1.25rem; border-radius: 9999px; font-weight: 600; color: #FFF;">
+            Score: <span style="color: #C084FC;">{{ score }}</span> / 5 "Yes" responses
+        </div>
+    </div>
+
+    <!-- Recommended Resources -->
+    <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.5rem; color: #FFF; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            Recommended Resources
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+            {% for resource in recommended_resources %}
+                <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+                            <h4 style="margin: 0; font-size: 1.2rem; color: #FFF;">{{ resource.title }}</h4>
+                            <span class="badge">{{ resource.category }}</span>
+                        </div>
+                        <p style="color: var(--text-secondary); margin: 0.75rem 0 0 0; font-size: 0.95rem; line-height: 1.5;">
+                            {{ resource.description }}
+                        </p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.75rem;">
+                        {% if resource.contact_info and resource.contact_info != "N/A" %}
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">
+                                📞 <strong>Contact:</strong> {{ resource.contact_info }}
+                            </span>
+                        {% endif %}
+                        {% if resource.website and resource.website != "N/A" %}
+                            <a href="{{ resource.website }}" target="_blank" style="color: #A855F7; font-size: 0.9rem; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                🌐 Website ↗
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2rem; color: var(--text-secondary); background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border-color);">
+                    No resources matched recommendations. You can view all safety resources on the resources page.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem;">
+        <a href="/safety-check" class="btn btn-secondary">🔄 Retake Assessment</a>
+        <a href="/emergency" class="btn btn-danger">🚨 Get Emergency Guidance</a>
+        <a href="/chat" class="btn btn-primary">💬 Chat with Bot</a>
+    </div>
+
+    <!-- Disclaimer Alert -->
+    <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 1.25rem;">
+        <span style="font-weight: bold; color: #EF4444; display: block; margin-bottom: 0.5rem;">⚠️ Disclaimer:</span>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; margin: 0;">
+            {{ disclaimer }}
+        </p>
+    </div>
+</div>
+{% endblock %}

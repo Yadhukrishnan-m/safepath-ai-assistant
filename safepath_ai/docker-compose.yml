@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./safepath_ai.db:/app/safepath_ai.db
+      - ./chroma_db:/app/chroma_db
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=sqlite:////app/safepath_ai.db
+      - CHROMA_DB_DIR=/app/chroma_db
+      - UPLOAD_DIR=/app/uploads
+    restart: unless-stopped

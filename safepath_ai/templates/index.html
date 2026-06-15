@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}SafePath AI - Local Safety Hub & AI Guidance{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content">
+        <span class="badge">🔒 100% Local & Private</span>
+        <h1 class="hero-title">Navigate Safety with <span>SafePath AI</span></h1>
+        <p class="hero-subtitle">
+            A secure, local platform helper that provides AI-powered guidance, safety resources, and educational material on domestic abuse, bullying, stalking, and personal safety.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="/chat" class="btn btn-primary" id="btn-hero-chat">🛡️ Start Safe Chat</a>
+            <a href="/resources" class="btn btn-secondary" id="btn-hero-resources">View Resource Directory</a>
+        </div>
+    </div>
+</section>
+
+<div class="section-container">
+    <h2 style="text-align: center; margin-bottom: 3rem; font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800;">
+        Our Core Operations
+    </h2>
+    
+    <div class="grid-cards">
+        <!-- Chat Bot Card -->
+        <div class="card">
+            <span class="card-icon">💬</span>
+            <h3 class="card-title">AI Chatbot</h3>
+            <p class="card-desc">
+                Chat securely with our local intelligence model. Ask safety questions, learn about red flags, and get guidance. No data leaves your machine.
+            </p>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
+                <span class="article-meta">{{ chat_count }} Sessions Active</span>
+                <a href="/chat" class="btn btn-primary btn-sm" id="btn-card-chat">Chat Now</a>
+            </div>
+        </div>
+
+        <!-- Resources Card -->
+        <div class="card">
+            <span class="card-icon">📞</span>
+            <h3 class="card-title">Safety Resources</h3>
+            <p class="card-desc">
+                Quick access to verified local helpline contacts, safety services, crisis lines, and websites categorized for rapid response.
+            </p>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
+                <span class="article-meta">{{ resource_count }} Resources Listed</span>
+                <a href="/resources" class="btn btn-secondary btn-sm" id="btn-card-resources">View Directory</a>
+            </div>
+        </div>
+
+        <!-- Articles Card -->
+        <div class="card">
+            <span class="card-icon">📚</span>
+            <h3 class="card-title">Safety Articles</h3>
+            <p class="card-desc">
+                Learn how to detect harassment, toxic behaviors, cyberstalking, and emotional abuse, with safety plans and coping mechanisms.
+            </p>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
+                <span class="article-meta">{{ article_count }} Articles Published</span>
+                <a href="/articles" class="btn btn-secondary btn-sm" id="btn-card-articles">Read Articles</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin call-to-action banner -->
+    <div class="card" style="margin-top: 3.5rem; background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(16, 185, 129, 0.08)); border-color: rgba(99, 102, 241, 0.15); display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem; padding: 2.5rem;">
+        <div>
+            <h3 class="card-title" style="margin-bottom: 0.5rem;">Are you a safety administrator?</h3>
+            <p class="card-desc" style="margin-bottom: 0;">Add emergency resources and write safety articles to the offline SQLite database storage.</p>
+        </div>
+        <a href="/admin" class="btn btn-primary" id="btn-banner-admin" style="white-space: nowrap;">🛡️ Open Control Center</a>
+    </div>
+</div>
+{% endblock %}

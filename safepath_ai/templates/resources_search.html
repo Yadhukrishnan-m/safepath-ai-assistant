@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Search Safety Resources - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="content-container" style="max-width: 900px; margin: 2rem auto; padding: 0 1rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <span style="font-size: 3rem;">🔍</span>
+        <h1 style="font-size: 2.2rem; margin-top: 1rem; margin-bottom: 0.5rem; color: #FFF;">
+            Search Safety Directory
+        </h1>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+            Search local organizations, support helplines, and safety agencies by keywords or filter by safety categories.
+        </p>
+    </div>
+
+    <!-- Search Controls -->
+    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 2rem;">
+        <form hx-get="/resources/search" hx-target="#search-results" hx-trigger="submit, change from:#search-category, keyup delay:300ms from:#search-query" style="display: grid; grid-template-columns: 1fr; gap: 1rem; md:grid-template-columns: 2fr 1fr;">
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <label for="search-query" style="font-weight: 600; color: #FFF; font-size: 0.9rem;">Keyword Search</label>
+                <input type="text" id="search-query" name="q" class="form-control" placeholder="Search by name or description..." value="{{ query or '' }}" style="width: 100%;">
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <label for="search-category" style="font-weight: 600; color: #FFF; font-size: 0.9rem;">Filter by Category</label>
+                <select id="search-category" name="category" class="form-control" style="width: 100%; cursor: pointer;">
+                    <option value="">-- All Categories --</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Display -->
+    <div id="search-results">
+        {% include "partials/resource_search_results.html" %}
+    </div>
+</div>
+{% endblock %}

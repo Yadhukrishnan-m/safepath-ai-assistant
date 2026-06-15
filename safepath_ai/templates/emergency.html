@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Guidance - SafePath AI{% endblock %}
+
+{% block content %}
+<div class="content-container" style="max-width: 800px; margin: 2rem auto; padding: 0 1rem;">
+    <div style="text-align: center; margin-bottom: 2rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px; padding: 2rem;">
+        <span style="font-size: 3rem;">🚨</span>
+        <h1 style="font-size: 2.2rem; color: #EF4444; margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 800;">
+            Emergency Safety Guidance
+        </h1>
+        <p style="color: #FCA5A5; max-width: 600px; margin: 0 auto; font-size: 1.05rem;">
+            If you are in immediate danger, please call your local emergency services (e.g. 911) right away.
+        </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+        {% for item in guidance_items %}
+            <div style="background: var(--card-bg); border-left: 4px solid #EF4444; border-top: 1px solid var(--border-color); border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); border-radius: 0 8px 8px 0; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="background: rgba(239, 68, 68, 0.15); color: #EF4444; font-weight: 800; border-radius: 9999px; width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.1rem;">
+                        {{ loop.index }}
+                    </div>
+                    <div>
+                        <h3 style="margin: 0 0 0.5rem 0; font-size: 1.25rem; color: #FFF;">{{ item.title }}</h3>
+                        <p style="color: var(--text-secondary); margin: 0; line-height: 1.6; font-size: 1rem;">
+                            {{ item.content }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 3rem; color: var(--text-secondary); background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border-color);">
+                No emergency guidance found. Please check back later.
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Quick Resources Contact Box -->
+    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; margin-bottom: 2rem;">
+        <h3 style="margin-top: 0; margin-bottom: 1.5rem; color: #FFF; font-size: 1.4rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            Quick Contacts & Helplines
+        </h3>
+        <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <li style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
+                <span style="font-weight: bold; color: #FFF; display: block; margin-bottom: 0.25rem;">📞 Domestic Violence Hotline</span>
+                <span style="color: #C084FC; font-weight: bold; font-size: 1.1rem;">1-800-799-7233 (SAFE)</span>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0.25rem 0 0 0;">Available 24/7, free and confidential.</p>
+            </li>
+            <li style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
+                <span style="font-weight: bold; color: #FFF; display: block; margin-bottom: 0.25rem;">💬 Crisis Text Line</span>
+                <span style="color: #C084FC; font-weight: bold; font-size: 1.1rem;">Text HOME to 741741</span>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0.25rem 0 0 0;">Free 24/7 crisis counseling via text.</p>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Disclaimer Alert -->
+    <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 1.25rem;">
+        <span style="font-weight: bold; color: #EF4444; display: block; margin-bottom: 0.5rem;">⚠️ Disclaimer:</span>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; margin: 0;">
+            This guidance is designed to serve as standard security safety tips. It does not replace advice from professional security officers, clinical counselors, or legal advisors. If you are in immediate threat or danger, please connect with emergency responders.
+        </p>
+    </div>
+</div>
+{% endblock %}
